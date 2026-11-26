@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Villa Santai Klungkung — Booking & Reservasi</title>
+<meta name="description" content="Pesan dan reservasi villa di Villa Santai Klungkung, Bali, dengan mudah lewat WhatsApp.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;700&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+<style>
+/* ============ 1. VARIABEL WARNA & UKURAN (edit di sini) ============ */
+/* gambar hero diisi dari CONFIG.heroImage lewat JavaScript */
+:root{--hero-img:url("https://images.unsplash.com/photo-1537996194471-e657df975ab4?auto=format&fit=crop&w=1800&q=85");
+  --cream:#F5EFE0;        /* latar utama */
+  --cream-2:#EBE2CD;      /* latar kartu/seksi selang-seling */
+  --black:#0A0A0A;        /* warna utama */
+  --ink:#2A2824;          /* teks isi */
+  --gold:#B8924A;         /* aksen emas */
+  --teal:#2FA89A; --purple:#8A6BD1; --coral:#EF7A66; /* gradasi lembut ikon */
+  --radius:20px;
+  --shadow:0 10px 30px rgba(10,10,10,.10);
+  --shadow-lg:0 18px 45px rgba(10,10,10,.18);
+  --serif:'Playfair Display',Georgia,serif;
+  --sans:'Poppins',system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:80px}
+body{font-family:var(--sans);background:var(--cream);color:var(--ink);line-height:1.7;overflow-x:hidden}
+img{max-width:100%;display:block}
+a{color:inherit;text-decoration:none}
+h1,h2,h3{font-family:var(--serif);color:var(--black);line-height:1.2}
+section{padding:90px 6%}
+.wrap{max-width:1180px;margin:auto}
+:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+
+/* ============ 2. TOMBOL ============ */
+.btn{display:inline-block;border:0;cursor:pointer;font:500 .95rem var(--sans);padding:13px 28px;border-radius:50px;
+  background:var(--black);color:var(--cream);transition:.35s;box-shadow:var(--shadow)}
+.btn:hover{transform:translateY(-3px);box-shadow:var(--shadow-lg);background:var(--gold);color:var(--black)}
+.btn.gold{background:linear-gradient(135deg,var(--gold),#d8b46c);color:var(--black)}
+.btn.gold:hover{background:var(--cream);}
+.btn.ghost{background:transparent;color:var(--cream);border:1.5px solid var(--cream)}
+.btn.ghost:hover{background:var(--cream);color:var(--black)}
+
+/* ============ 3. ANIMASI SOFT ============ */
+@keyframes softIn{from{opacity:0;transform:translateY(18px);filter:blur(6px)}to{opacity:1;transform:none;filter:blur(0)}}
+@keyframes shimmer{0%{background-position:-200% 0}100%{background-position:200% 0}}
+@keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+@keyframes glow{0%,100%{box-shadow:0 0 0 0 rgba(184,146,74,.45)}50%{box-shadow:0 0 0 10px rgba(184,146,74,0)}}
+@keyframes pop{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:none}}
+
+/* Judul website: huruf muncul satu per satu (diisi lewat JS) + kilau emas */
+.soft-title .ch{display:inline-block;opacity:0;animation:softIn .9s cubic-bezier(.2,.7,.2,1) forwards}
+.shine{background:linear-gradient(110deg,var(--black) 35%,var(--gold) 50%,var(--black) 65%);background-size:200% 100%;
+  -webkit-background-clip:text;background-clip:text;color:transparent;animation:shimmer 6s linear infinite}
+
+/* Muncul halus saat scroll */
+.reveal{opacity:0;transform:translateY(26px);transition:opacity .9s ease,transform .9s ease}
+.reveal.show{opacity:1;transform:none}
+
+/* ============ 4. NAVBAR ============ */
+nav{position:fixed;inset:0 0 auto 0;z-index:50;display:flex;align-items:center;justify-content:space-between;
+  padding:14px 6%;background:rgba(245,239,224,.88);backdrop-filter:blur(12px);transition:.4s}
+nav.scrolled{box-shadow:var(--shadow);padding:10px 6%}
+.logo{font:700 1.4rem var(--serif);color:var(--black);display:flex;align-items:center;gap:10px}
+.logo i{width:36px;height:36px;border-radius:50%;background:var(--black);color:var(--gold);display:grid;place-items:center;font-style:normal;animation:floaty 5s ease-in-out infinite}
+.menu{display:flex;align-items:center;gap:22px;list-style:none}
+.menu a{font-size:.9rem;font-weight:500;position:relative;padding:4px 0}
+.menu a:not(.btn)::after{content:"";position:absolute;left:0;bottom:-2px;width:0;height:2px;background:var(--gold);transition:.35s}
+.menu a:not(.btn):hover::after{width:100%}
+.menu .btn{padding:10px 22px;font-size:.85rem}
+.login-btn{background:transparent!important;color:var(--black)!important;border:1.5px solid var(--black);box-shadow:none!important;animation:glow 3.5s infinite}
+.login-btn:hover{background:var(--black)!important;color:var(--cream)!important}
+.burger{display:none;background:none;border:0;font-size:1.8rem;cursor:pointer;color:var(--black)}
+
+/* ============ 5. HERO ============ */
+.hero{
+  /* Overlay hitam → hangat senja Bali agar teks tetap kontras & gambar tetap menonjol */
+  --overlay:linear-gradient(115deg,rgba(10,10,10,.78),rgba(10,10,10,.45) 55%,rgba(184,110,45,.35));
+  min-height:100vh;display:flex;align-items:center;padding-top:100px;color:var(--cream);
+  background-color:#1a1a1a;background-image:var(--overlay),var(--hero-img);background-size:cover;background-position:center}
+.hero h1{color:var(--cream);font-size:clamp(2.4rem,6vw,4.6rem);max-width:760px;text-shadow:0 4px 24px rgba(0,0,0,.35)}
+.hero p{max-width:560px;margin:20px 0 34px;font-weight:300;font-size:1.1rem;opacity:0;animation:softIn 1s .9s forwards;text-shadow:0 2px 12px rgba(0,0,0,.4)}
+.hero .cta{display:flex;gap:14px;flex-wrap:wrap;opacity:0;animation:softIn 1s 1.2s forwards}
+.badge{display:inline-block;padding:6px 18px;border:1px solid var(--gold);background:rgba(10,10,10,.45);backdrop-filter:blur(6px);color:var(--gold);border-radius:50px;font-size:.8rem;margin-bottom:20px;animation:softIn 1s forwards}
+
+/* ============ 6. JUDUL SEKSI ============ */
+.head{text-align:center;max-width:640px;margin:0 auto 54px}
+.head h2{font-size:clamp(1.9rem,4vw,2.8rem)}
+.head p{margin-top:12px;color:#6b665b}
+.head::after{content:"";display:block;width:70px;height:3px;margin:18px auto 0;border-radius:3px;background:linear-gradient(90deg,var(--teal),var(--purple),var(--coral))}
+
+/* ============ 7. LAYANAN / KATALOG ============ */
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:28px}
+.card{background:#fffaf0;border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow);transition:.5s cubic-bezier(.2,.7,.2,1)}
+.card:hover{transform:translateY(-10px);box-shadow:var(--shadow-lg)}
+.card .img{aspect-ratio:4/3;overflow:hidden;background:var(--cream-2);position:relative}
+.card .img img{width:100%;height:100%;object-fit:cover;transition:transform .9s}
+.card:hover .img img{transform:scale(1.07)}
+.card .body{padding:24px;animation:floaty 7s ease-in-out infinite}
+.card:nth-child(2) .body{animation-delay:-2s}.card:nth-child(3) .body{animation-delay:-4s}
+.card:hover .body{animation-play-state:paused}
+.ico{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;font-size:1.3rem;margin-bottom:12px;color:#fff;
+  background:linear-gradient(135deg,var(--teal),var(--purple))}
+.card:nth-child(3n+2) .ico{background:linear-gradient(135deg,var(--purple),var(--coral))}
+.card:nth-child(3n) .ico{background:linear-gradient(135deg,var(--coral),var(--gold))}
+.card h3{font-size:1.3rem;margin-bottom:6px}
+.card p{font-size:.9rem;color:#6b665b;margin-bottom:16px}
+.price{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.price b{font:700 1.15rem var(--serif);color:var(--gold)}
+.price .btn{padding:9px 22px;font-size:.85rem}
+
+/* ============ 8. GALERI ============ */
+#galeri{background:var(--cream-2)}
+.gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px}
+.gallery a{display:block;aspect-ratio:1;overflow:hidden;border-radius:16px;cursor:zoom-in;box-shadow:var(--shadow);background:var(--cream);position:relative}
+.gallery a::after{content:"🔍 Perbesar";position:absolute;inset:auto 12px 12px auto;background:rgba(10,10,10,.65);color:var(--cream);font-size:.75rem;padding:5px 12px;border-radius:20px;opacity:0;transition:.3s}
+.gallery a:hover::after{opacity:1}
+.gallery img{width:100%;height:100%;object-fit:cover;transition:transform .8s}
+.gallery a:hover img{transform:scale(1.12)}
+.lightbox{position:fixed;inset:0;z-index:100;background:rgba(10,10,10,.92);display:none;place-items:center;padding:20px}
+.lightbox.open{display:grid;animation:pop .35s}
+.lightbox img{max-height:86vh;max-width:92vw;border-radius:14px;box-shadow:0 20px 50px rgba(0,0,0,.5)}
+.lightbox button{position:absolute;top:18px;right:24px;background:none;border:0;color:var(--cream);font-size:2.4rem;cursor:pointer}
+
+/* ============ 9. FORM BOOKING ============ */
+.form-box{max-width:780px;margin:auto;background:#fffaf0;padding:44px;border-radius:28px;box-shadow:var(--shadow-lg);border-top:5px solid var(--gold)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.field{margin-bottom:18px;display:flex;flex-direction:column}
+.field.full{grid-column:1/-1}
+label{font-size:.85rem;font-weight:500;margin-bottom:6px;color:var(--black)}
+input,select,textarea{font:400 .95rem var(--sans);padding:13px 16px;border:1.5px solid #d9cfb6;border-radius:12px;background:var(--cream);color:var(--ink);transition:.3s;width:100%}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 4px rgba(184,146,74,.18)}
+.err{color:#c0392b;font-size:.78rem;min-height:1em;margin-top:4px}
+.invalid{border-color:#c0392b}
+.form-box .btn{width:100%;margin-top:8px;padding:15px}
+
+/* ============ 10. TESTIMONI / REVIEW PELANGGAN ============ */
+#testimoni{background:var(--cream-2)}
+.rating-summary{display:inline-flex;align-items:center;gap:10px;background:#fffaf0;padding:8px 20px;border-radius:50px;margin-top:14px;box-shadow:var(--shadow);font-size:.9rem;font-weight:500}
+.rating-summary .stars{margin:0;letter-spacing:2px}
+.stars{color:var(--gold);letter-spacing:3px;margin-bottom:10px;font-size:1.1rem}
+.testi p{font-style:italic;margin-bottom:18px;color:var(--ink)}
+.testi .who{display:flex;align-items:center;gap:12px;border-top:1px solid rgba(184,146,74,.2);padding-top:14px}
+.testi .who div small{display:block;font-size:.78rem;color:#6b665b;font-weight:400}
+.avatar{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:600;flex-shrink:0;background:linear-gradient(135deg,var(--teal),var(--purple))}
+.testi .card:nth-child(2) .avatar{background:linear-gradient(135deg,var(--purple),var(--coral))}
+.testi .card:nth-child(3) .avatar{background:linear-gradient(135deg,var(--coral),var(--gold))}
+.testi .card{padding:28px;animation:floaty 8s ease-in-out infinite;display:flex;flex-direction:column;justify-content:space-between}
+
+/* ============ 11. LOKASI & KONTAK ============ */
+#lokasi{background:var(--cream)}
+.loc{display:grid;grid-template-columns:1.3fr 1fr;gap:30px;align-items:stretch}
+.map{border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow);min-height:380px}
+.map iframe{width:100%;height:100%;min-height:380px;border:0}
+.info{background:#fffaf0;border-radius:var(--radius);padding:32px;box-shadow:var(--shadow)}
+.info h3{margin-bottom:14px}.info p{margin-bottom:12px;font-size:.95rem}
+.contact{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:22px;text-align:center}
+.contact .card{padding:30px 20px}.contact .ico{margin:0 auto 12px}
+.social{display:flex;justify-content:center;gap:14px;margin-top:34px}
+.social a{width:46px;height:46px;border-radius:50%;background:var(--black);color:var(--cream);display:grid;place-items:center;font-weight:600;transition:.35s}
+.social a:hover{background:var(--gold);color:var(--black);transform:translateY(-4px)}
+
+/* ============ 12. FOOTER ============ */
+footer{background:var(--black);color:var(--cream);text-align:center;padding:44px 6% 30px}
+footer ul{list-style:none;display:flex;justify-content:center;flex-wrap:wrap;gap:22px;margin:16px 0}
+footer a:hover{color:var(--gold)}
+footer small{opacity:.6}
+
+/* ============ 13. FLOATING, MODAL ============ */
+.float-wa,.to-top{position:fixed;right:22px;z-index:60;width:56px;height:56px;border-radius:50%;display:grid;place-items:center;border:0;cursor:pointer;box-shadow:var(--shadow-lg);transition:.35s}
+.float-wa{bottom:22px;background:#25D366;color:#fff;font-size:1.6rem;animation:glow 3s infinite}
+.to-top{bottom:90px;background:var(--black);color:var(--gold);font-size:1.3rem;opacity:0;pointer-events:none}
+.to-top.show{opacity:1;pointer-events:auto}
+.float-wa:hover,.to-top:hover{transform:translateY(-4px) scale(1.06)}
+.modal{position:fixed;inset:0;z-index:120;background:rgba(10,10,10,.6);backdrop-filter:blur(4px);display:none;place-items:center;padding:20px}
+.modal.open{display:grid}
+.modal .box{background:var(--cream);padding:38px;border-radius:24px;max-width:420px;width:100%;text-align:center;box-shadow:var(--shadow-lg);animation:pop .45s cubic-bezier(.2,.7,.2,1)}
+.modal h3{margin-bottom:10px}.modal .field{text-align:left}
+.check{width:70px;height:70px;border-radius:50%;margin:0 auto 16px;display:grid;place-items:center;font-size:2rem;color:#fff;background:linear-gradient(135deg,var(--teal),var(--purple));animation:floaty 3s infinite}
+
+/* ============ 14. RESPONSIF ============ */
+@media(max-width:960px){
+  .loc{grid-template-columns:1fr}
+  .burger{display:block}
+  .menu{position:absolute;top:100%;left:0;right:0;flex-direction:column;gap:0;background:var(--cream);padding:10px 6% 24px;
+    box-shadow:var(--shadow);max-height:0;overflow:hidden;opacity:0;transition:.45s}
+  .menu.open{max-height:560px;opacity:1}
+  .menu li{padding:10px 0;width:100%;text-align:center}
+}
+@media(max-width:600px){section{padding:70px 5%}.row{grid-template-columns:1fr}.form-box{padding:26px 20px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.reveal,.soft-title .ch{opacity:1!important;transform:none!important}}
+</style>
+</head>
+
+<body>
+<!-- ============ NAVBAR ============ -->
+<nav id="nav">
+  <a href="#beranda" class="logo"><i>◆</i><span class="soft-title shine" data-split data-biz></span></a>
+  <button class="burger" id="burger" aria-label="Buka menu">☰</button>
+  <ul class="menu" id="menu">
+    <li><a href="#beranda">Beranda</a></li>
+    <li><a href="#layanan">Katalog</a></li>
+    <li><a href="#galeri">Galeri</a></li>
+    <li><a href="#booking">Booking</a></li>
+    <li><a href="#testimoni">Review</a></li>
+    <li><a href="#lokasi">Lokasi</a></li>
+    <li><a href="#kontak">Kontak</a></li>
+    <li><a href="#" class="btn login-btn" id="loginOpen">Masuk</a></li>
+    <li><a href="#booking" class="btn gold">Pesan Sekarang</a></li>
+  </ul>
+</nav>
+
+<!-- ============ HERO ============ -->
+<header class="hero" id="beranda">
+  <div class="wrap">
+    <span class="badge" data-type></span>
+    <h1 class="soft-title" data-split data-hero></h1>
+    <p data-sub></p>
+    <div class="cta">
+      <a href="#booking" class="btn gold">Reservasi Sekarang</a>
+      <a href="#layanan" class="btn ghost">Lihat Katalog Villa</a>
+    </div>
+  </div>
+</header>
+
+<!-- ============ KATALOG & LAYANAN ============ -->
+<section id="layanan"><div class="wrap">
+  <div class="head reveal"><h2>Katalog & Pilihan Layanan</h2><p>Pilih tipe villa dan paket menginap bernuansa Bali yang sesuai dengan kebutuhan Anda. Harga per malam.</p></div>
+  <div class="grid" id="services"></div>
+</div></section>
+
+<!-- ============ GALERI ============ -->
+<section id="galeri"><div class="wrap">
+  <div class="head reveal"><h2>Galeri Villa Bali</h2><p>Klik foto untuk melihat suasana arsitektur Bali, kamar tropis, dan kolam renang pribadi lebih detail.</p></div>
+  <div class="gallery" id="gallery"></div>
+</div></section>
+
+<!-- ============ BOOKING ============ -->
+<section id="booking"><div class="wrap">
+  <div class="head reveal"><h2>Form Reservasi</h2><p>Isi data berikut, pesanan Anda langsung terkirim ke WhatsApp kami.</p></div>
+  <form class="form-box reveal" id="bookForm" novalidate>
+    <div class="row">
+      <div class="field"><label for="nama">Nama lengkap</label><input id="nama" placeholder="Nama sesuai identitas"><span class="err"></span></div>
+      <div class="field"><label for="wa">Nomor WhatsApp</label><input id="wa" type="tel" placeholder="08xxxxxxxxxx"><span class="err"></span></div>
+    </div>
+    <div class="row">
+      <div class="field"><label for="email">Email</label><input id="email" type="email" placeholder="nama@email.com"><span class="err"></span></div>
+      <div class="field"><label for="pilih">Pilih tipe villa / paket</label><select id="pilih"><option value="">— Pilih layanan —</option></select><span class="err"></span></div>
+    </div>
+    <div class="row">
+      <div class="field"><label for="tgl">Tanggal</label><input id="tgl" type="date"><span class="err"></span></div>
+      <div class="field"><label for="jam">Jam</label><input id="jam" type="time"><span class="err"></span></div>
+    </div>
+    <div class="field"><label for="orang">Jumlah orang</label><input id="orang" type="number" min="1" max="50" value="2"><span class="err"></span></div>
+    <div class="field"><label for="catatan">Catatan tambahan (opsional)</label><textarea id="catatan" rows="3" placeholder="Permintaan khusus, alergi, dll."></textarea></div>
+    <button class="btn gold" type="submit">Kirim lewat WhatsApp</button>
+  </form>
+</div></section>
+
+<!-- ============ TESTIMONI / REVIEW PELANGGAN ============ -->
+<section id="testimoni"><div class="wrap">
+  <div class="head reveal">
+    <h2>Review & Kata Pelanggan</h2>
+    <p>Pengalaman nyata dari tamu yang telah menginap di Villa Santai Klungkung.</p>
+    <div class="rating-summary">
+      <span class="stars">★★★★★</span>
+      <span><b>4.9 / 5.0</b> dari 120+ ulasan tamu</span>
+    </div>
+  </div>
+  <div class="grid testi" id="testi"></div>
+</div></section>
+
+<!-- ============ LOKASI ============ -->
+<section id="lokasi"><div class="wrap">
+  <div class="head reveal"><h2>Lokasi Kami</h2><p>Mudah dijangkau, siap menyambut Anda.</p></div>
+  <div class="loc reveal">
+    <div class="map"><iframe id="mapFrame" title="Peta lokasi" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe></div>
+    <div class="info">
+      <h3>Alamat & Jam Buka</h3>
+      <p>📍 <span data-addr></span></p>
+      <p>🕒 Jam operasional: <b data-hours></b> setiap hari</p>
+      <a id="dirBtn" class="btn" target="_blank" rel="noopener">Petunjuk Arah</a>
+    </div>
+  </div>
+</div></section>
+
+<!-- ============ KONTAK ============ -->
+<section id="kontak" style="padding-top:0"><div class="wrap">
+  <div class="head reveal"><h2>Hubungi Kami</h2></div>
+  <div class="contact">
+    <div class="card reveal"><div class="ico">☎</div><h3>Telepon</h3><p data-phone></p></div>
+    <div class="card reveal"><div class="ico">✆</div><h3>WhatsApp</h3><p data-wa></p></div>
+    <div class="card reveal"><div class="ico">✉</div><h3>Email</h3><p data-mail></p></div>
+  </div>
+  <div class="social">
+    <a href="#" aria-label="Instagram">IG</a><a href="#" aria-label="Facebook">FB</a>
+    <a href="#" aria-label="TikTok">TT</a><a href="#" aria-label="YouTube">YT</a>
+  </div>
+</div></section>
+
+<!-- ============ FOOTER ============ -->
+<footer>
+  <div class="logo" style="justify-content:center;color:var(--cream)" data-biz></div>
+  <ul><li><a href="#beranda">Beranda</a></li><li><a href="#layanan">Katalog</a></li><li><a href="#galeri">Galeri</a></li><li><a href="#booking">Booking</a></li><li><a href="#testimoni">Review</a></li><li><a href="#lokasi">Lokasi</a></li></ul>
+  <small>© <span id="year"></span> <span data-biz></span>. Hak cipta dilindungi.</small>
+</footer>
+
+<!-- Tombol melayang -->
+<a class="float-wa" id="floatWa" target="_blank" rel="noopener" aria-label="Chat WhatsApp">✆</a>
+<button class="to-top" id="toTop" aria-label="Kembali ke atas">↑</button>
+
+<!-- Lightbox -->
+<div class="lightbox" id="lightbox"><button aria-label="Tutup">×</button><img alt="Preview galeri villa"></div>
+
+<!-- Popup konfirmasi -->
+<div class="modal" id="okModal"><div class="box">
+  <div class="check">✓</div><h3>Pesanan Terkirim</h3>
+  <p>Terima kasih! WhatsApp sudah terbuka dengan data reservasi Anda. Kami akan segera mengonfirmasi.</p><br>
+  <button class="btn" data-close>Tutup</button>
+</div></div>
+
+<!-- Popup login (demo tampilan) -->
+<div class="modal" id="loginModal"><div class="box">
+  <h3>Masuk Akun</h3><p style="margin-bottom:18px">Masuk untuk melihat riwayat reservasi Anda.</p>
+  <div class="field"><label for="lu">Email</label><input id="lu" type="email" placeholder="nama@email.com"></div>
+  <div class="field"><label for="lp">Kata sandi</label><input id="lp" type="password" placeholder="••••••••"></div>
+  <button class="btn gold" style="width:100%" id="loginGo">Masuk</button>
+  <p style="font-size:.75rem;margin-top:12px;opacity:.7">Tampilan demo — hubungkan ke backend bila diperlukan.</p>
+  <br><button class="btn" data-close style="padding:8px 22px">Batal</button>
+</div></div>
+
+<!-- Popup pesan notifikasi pengganti alert -->
+<div class="modal" id="infoModal"><div class="box">
+  <div class="check" style="background:linear-gradient(135deg,var(--gold),var(--coral))">ℹ</div>
+  <h3>Informasi</h3>
+  <p id="infoText" style="margin-bottom:18px"></p>
+  <button class="btn" data-close>Mengerti</button>
+</div></div>
+
+<script>
+/* ===================================================================
+   KONFIGURASI — EDIT DATA BISNIS DI SINI SAJA
+   =================================================================== */
+const CONFIG = {
+  nama:    "Villa Santai Klungkung",
+  jenis:   "Villa & Resort Bali",
+  tagline: "Villa privat yang tenang di Klungkung, Bali — kolam renang pribadi, arsitektur tradisional Bali yang asri, dan pelayanan hangat.",
+  alamat:  "Villa Santai Klungkung, Kabupaten Klungkung, Bali",
+  lat: -8.5717776, lng: 115.389949,
+  wa:      "628xxxxxxxxxx",            // GANTI: format 62, tanpa + atau spasi
+  telepon: "+62 xxx xxxx xxxx",
+  email:   "info@villasantai.com",
+  buka:    "08:00", tutup: "21:00",
+
+  /* GAMBAR HERO UTAMA (tema villa Bali senja) */
+  heroImage: "https://images.unsplash.com/photo-1537996194471-e657df975ab4?auto=format&fit=crop&w=1800&q=85"
+};
+
+/* Cadangan ilustrasi SVG otomatis jika koneksi gambar terganggu */
+const svgFallback = (label, c1="#2a1d12", c2="#B8924A") =>
+  "data:image/svg+xml;charset=utf-8," + encodeURIComponent(
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></linearGradient></defs><rect width="800" height="600" fill="url(#g)"/><text x="50%" y="50%" fill="#F5EFE0" font-family="Georgia,serif" font-size="28" text-anchor="middle" dominant-baseline="middle">${label}</text></svg>`
+  );
+
+/* ===================================================================
+   ASET GAMBAR VILLA TEMA BALI (Resolusi Tinggi & Siap Tampil)
+   =================================================================== */
+const ART = {
+  hero:     "https://images.unsplash.com/photo-1537996194471-e657df975ab4?auto=format&fit=crop&w=1800&q=85", // Paviliun & taman tropis Bali
+  kamar1:   "https://images.unsplash.com/photo-1618773928121-c32242e63f39?auto=format&fit=crop&w=1000&q=80", // Kamar tidur kayu jati & kanopi Bali
+  keluarga: "https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?auto=format&fit=crop&w=1000&q=80", // Suite kayu tropis hangat untuk keluarga
+  pool:     "https://images.unsplash.com/photo-1572331165267-854da2b10ccc?auto=format&fit=crop&w=1000&q=80", // Kolam renang pribadi & gazebo Bali
+  romantis: "https://images.unsplash.com/photo-1544161515-4ab6ce6db874?auto=format&fit=crop&w=1000&q=80"  // Makan malam romantis di tepi kolam
+};
+
+/* Daftar katalog layanan villa */
+const SERVICES = [
+  {nama:"Villa 1 Kamar",        ikon:"☆", harga:650000,  desc:"Cocok untuk pasangan: 1 kamar tidur kayu jati ber-AC, ranjang kanopi, dan teras taman tropis.", img:"kamar1"},
+  {nama:"Villa Keluarga 2 Kamar",ikon:"♡", harga:1200000, desc:"Dua kamar luas bernuansa Bali, ruang keluarga nyaman, dapur kecil, dan area parkir pribadi.", img:"keluarga"},
+  {nama:"Villa Private Pool",   ikon:"♛", harga:1800000, desc:"Kolam renang pribadi dengan bale tradisional Bali dan pemandangan hijau yang menenangkan.", img:"pool"},
+  {nama:"Paket Romantis",       ikon:"✦", harga:2500000, desc:"Menginap 1 malam dengan taburan bunga, candle light dinner di tepi kolam, dan sarapan di villa.", img:"romantis"}
+];
+
+/* Urutan gambar galeri (8 foto villa & suasana tropis Bali) */
+const GALLERY = [
+  {src:"https://images.unsplash.com/photo-1537996194471-e657df975ab4?auto=format&fit=crop&w=1000&q=80", alt:"Paviliun utama & taman tropis Villa Santai Klungkung"},
+  {src:"https://images.unsplash.com/photo-1572331165267-854da2b10ccc?auto=format&fit=crop&w=1000&q=80", alt:"Kolam renang pribadi dan bale tradisional Bali"},
+  {src:"https://images.unsplash.com/photo-1618773928121-c32242e63f39?auto=format&fit=crop&w=1000&q=80", alt:"Interior kamar tidur kayu jati khas Bali"},
+  {src:"https://images.unsplash.com/photo-1544161515-4ab6ce6db874?auto=format&fit=crop&w=1000&q=80", alt:"Suasana makan malam romantis di tepi kolam renang"},
+  {src:"https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?auto=format&fit=crop&w=1000&q=80", alt:"Ruang istirahat Villa Keluarga 2 Kamar bernuansa hangat"},
+  {src:"https://images.unsplash.com/photo-1540541338287-41700207dee6?auto=format&fit=crop&w=1000&q=80", alt:"Area santai tepi kolam dengan pemandangan taman hijau Bali"},
+  {src:"https://images.unsplash.com/photo-1571896349842-33c89424de2d?auto=format&fit=crop&w=1000&q=80", alt:"Arsitektur atap tradisional Bali dan taman tropis"},
+  {src:"https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=1000&q=80", alt:"Suasana senja yang tenang di area kolam renang villa"}
+];
+
+/* Testimoni / Review Pelanggan */
+const TESTI = [
+  {n:"Ayu Lestari",  asal:"Denpasar, Bali • Menginap di Villa Private Pool", r:5, t:"Villanya bersih dan tenang sekali, nuansa Bali-nya sangat terasa. Kolamnya nyaman untuk anak-anak dan booking lewat WhatsApp cepat sekali."},
+  {n:"Budi Santoso", asal:"Jakarta • Menginap di Villa Keluarga 2 Kamar",    r:5, t:"Suasananya asri, privat, dan pemandangannya persis seperti di foto. Harga sangat sebanding dengan kualitas, pasti menginap lagi."},
+  {n:"Maya Putri",   asal:"Surabaya • Menginap Paket Romantis",              r:5, t:"Dekorasi makan malam di tepi kolamnya cantik banget! Lokasi di Klungkung mudah ditemukan dan pengelolanya sangat ramah."}
+];
+
+/* ===================================================================
+   FUNGSI BANTU
+   =================================================================== */
+const $  = (s, p=document) => p.querySelector(s);
+const $$ = (s, p=document) => [...p.querySelectorAll(s)];
+const rupiah = n => "Rp " + n.toLocaleString("id-ID");
+const esc = s => s.replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+function splitTitle(el, text){
+  el.textContent = "";
+  [...text].forEach((c,i)=>{
+    const s = document.createElement("span");
+    s.className = "ch"; s.textContent = c === " " ? "\u00A0" : c;
+    s.style.animationDelay = (i*45) + "ms";
+    el.appendChild(s);
+  });
+}
+
+function showInfo(msg){
+  $("#infoText").textContent = msg;
+  $("#infoModal").classList.add("open");
+}
+
+/* ===================================================================
+   ISI KONTEN DARI CONFIG
+   =================================================================== */
+$$("[data-biz]").forEach(el => el.hasAttribute("data-split") ? splitTitle(el, CONFIG.nama) : el.textContent = CONFIG.nama);
+splitTitle($("[data-hero]"), "Selamat Datang di " + CONFIG.nama);
+$("[data-type]").textContent = CONFIG.jenis;
+$("[data-sub]").textContent = CONFIG.tagline;
+$("[data-addr]").textContent = CONFIG.alamat;
+$("[data-hours]").textContent = CONFIG.buka.replace(":",".") + " - " + CONFIG.tutup.replace(":",".");
+$("[data-phone]").textContent = CONFIG.telepon;
+$("[data-wa]").textContent = "+" + CONFIG.wa;
+$("[data-mail]").textContent = CONFIG.email;
+$("#year").textContent = new Date().getFullYear();
+$("#floatWa").href = `https://wa.me/${CONFIG.wa}?text=${encodeURIComponent("Halo "+CONFIG.nama+", saya ingin bertanya.")}`;
+const mapQ = CONFIG.lat ? `${CONFIG.lat},${CONFIG.lng}` : CONFIG.alamat;
+$("#mapFrame").src = `https://maps.google.com/maps?q=${encodeURIComponent(mapQ)}&z=15&output=embed`;
+$(".hero").style.setProperty("--hero-img", `url("${CONFIG.heroImage || ART.hero}"), url("${svgFallback('Villa Santai Klungkung')}")`);
+$("#dirBtn").href = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(mapQ)}`;
+
+/* Layanan / Katalog + opsi dropdown */
+$("#services").innerHTML = SERVICES.map((s,i)=>`
+  <article class="card reveal" style="transition-delay:${i*120}ms">
+    <div class="img"><img src="${ART[s.img]}" alt="${esc(s.nama)} di ${esc(CONFIG.nama)}" onerror="this.onerror=null;this.src='${svgFallback(s.nama)}'" loading="lazy"></div>
+    <div class="body"><div class="ico">${s.ikon}</div><h3>${esc(s.nama)}</h3><p>${esc(s.desc)}</p>
+      <div class="price"><b>${rupiah(s.harga)}</b><button class="btn" data-pick="${i}">Pesan</button></div></div>
+  </article>`).join("");
+$("#pilih").innerHTML += SERVICES.map(s=>`<option>${esc(s.nama)} — ${rupiah(s.harga)}</option>`).join("");
+$$("[data-pick]").forEach(b => b.onclick = () => {
+  $("#pilih").selectedIndex = +b.dataset.pick + 1;
+  $("#booking").scrollIntoView({behavior:"smooth"});
+});
+
+/* Galeri + lightbox */
+$("#gallery").innerHTML = GALLERY.map((item,idx)=>`
+  <a href="${item.src}" class="reveal" title="${esc(item.alt)}">
+    <img src="${item.src}" alt="${esc(item.alt)}" onerror="this.onerror=null;this.src='${svgFallback('Galeri Villa '+(idx+1))}'" loading="lazy">
+  </a>`).join("");
+const lb = $("#lightbox");
+$$("#gallery a").forEach(a => a.onclick = e => {
+  e.preventDefault();
+  $("img",lb).src = $("img",a).src;
+  $("img",lb).alt = $("img",a).alt;
+  lb.classList.add("open");
+});
+lb.onclick = () => lb.classList.remove("open");
+
+/* Testimoni / Review Pelanggan */
+$("#testi").innerHTML = TESTI.map((t,i)=>`
+  <div class="card reveal" style="transition-delay:${i*120}ms">
+    <div>
+      <div class="stars" aria-label="Rating ${t.r} dari 5 bintang">${"★".repeat(t.r)}${"☆".repeat(5-t.r)}</div>
+      <p>“${esc(t.t)}”</p>
+    </div>
+    <div class="who">
+      <div class="avatar">${t.n[0]}</div>
+      <div><b>${esc(t.n)}</b><small>${esc(t.asal)}</small></div>
+    </div>
+  </div>`).join("");
+
+/* ===================================================================
+   FORM BOOKING: VALIDASI + KIRIM KE WHATSAPP
+   =================================================================== */
+const form = $("#bookForm");
+const today = new Date().toISOString().split("T")[0];
+$("#tgl").min = today;
+$("#jam").min = CONFIG.buka; $("#jam").max = CONFIG.tutup;
+
+function setErr(id, msg){
+  const f = $("#"+id); f.classList.toggle("invalid", !!msg);
+  f.parentElement.querySelector(".err").textContent = msg || "";
+  return !msg;
+}
+form.addEventListener("submit", e => {
+  e.preventDefault();
+  const v = id => $("#"+id).value.trim();
+  const wa = v("wa").replace(/\D/g,"");
+  const ok = [
+    setErr("nama",   v("nama").length < 3 ? "Masukkan nama lengkap (min. 3 huruf)." : ""),
+    setErr("wa",     wa.length < 9 || wa.length > 15 ? "Nomor WhatsApp tidak valid." : ""),
+    setErr("email",  !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v("email")) ? "Format email belum benar." : ""),
+    setErr("pilih",!v("pilih") ? "Pilih salah satu layanan." : ""),
+    setErr("tgl",    !v("tgl") ? "Pilih tanggal." : v("tgl") < today ? "Tanggal tidak boleh lampau." : ""),
+    setErr("jam",    !v("jam") ? "Pilih jam." : (v("jam") < CONFIG.buka || v("jam") > CONFIG.tutup) ? `Jam buka ${CONFIG.buka}–${CONFIG.tutup}.` : ""),
+    setErr("orang",  !(+v("orang") >= 1 && +v("orang") <= 50) ? "Jumlah orang 1–50." : "")
+  ].every(Boolean);
+  if(!ok) return;
+
+  const tgl = new Date(v("tgl")).toLocaleDateString("id-ID",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+  const pesan =
+`Halo ${CONFIG.nama}, saya ingin reservasi:
+
+*Nama:* ${v("nama")}
+*WhatsApp:* ${v("wa")}
+*Email:* ${v("email")}
+*Layanan:* ${v("pilih")}
+*Tanggal:* ${tgl}
+*Jam:* ${v("jam")}
+*Jumlah orang:* ${v("orang")}
+*Catatan:* ${v("catatan") || "-"}`;
+  window.open(`https://wa.me/${CONFIG.wa}?text=${encodeURIComponent(pesan)}`, "_blank");
+  $("#okModal").classList.add("open");
+  form.reset(); $("#orang").value = 2;
+});
+
+/* ===================================================================
+   NAVBAR, MODAL, SCROLL
+   =================================================================== */
+$("#burger").onclick = () => $("#menu").classList.toggle("open");
+$$("#menu a").forEach(a => a.addEventListener("click", () => $("#menu").classList.remove("open")));
+
+$("#loginOpen").onclick = e => { e.preventDefault(); $("#loginModal").classList.add("open"); };
+$("#loginGo").onclick = () => {
+  $("#loginModal").classList.remove("open");
+  showInfo("Tampilan demo: fitur login akun siap dihubungkan ke server atau database Anda.");
+};
+$$("[data-close]").forEach(b => b.onclick = () => b.closest(".modal").classList.remove("open"));
+$$(".modal").forEach(m => m.addEventListener("click", e => { if(e.target === m) m.classList.remove("open"); }));
+document.addEventListener("keydown", e => { if(e.key === "Escape"){ $$(".modal,.lightbox").forEach(m => m.classList.remove("open")); } });
+
+const toTop = $("#toTop");
+toTop.onclick = () => window.scrollTo({top:0, behavior:"smooth"});
+addEventListener("scroll", () => {
+  $("#nav").classList.toggle("scrolled", scrollY > 30);
+  toTop.classList.toggle("show", scrollY > 500);
+}, {passive:true});
+
+/* Animasi muncul saat scroll */
+const io = new IntersectionObserver(es => es.forEach(e => { if(e.isIntersecting){ e.target.classList.add("show"); io.unobserve(e.target); } }), {threshold:.12});
+$$(".reveal").forEach(el => io.observe(el));
+</script>
+</body>
+</html>
